@@ -1,0 +1,41 @@
+# 开发环境配置
+server:
+  port: 8080
+
+spring:
+  datasource:
+    primary:
+      url: jdbc:mysql://localhost:3306/oa_collab?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      username: root
+      password: 123456
+# OA 数据源配置（达梦数据库）
+oa:
+  sync:
+    enabled: false  # Demo 模式下关闭同步，连接真实数据库后改为 true
+    min-status: 0,1,2,7  # 同步的员工状态: 试用、正式、临时、无效
+
+  datasource:
+    oa:
+      url: jdbc:dm://你的达梦服务器IP:5236
+      username: SYSDBA
+      password: 你的达梦密码
+      driver-class-name: dm.jdbc.driver.DmDriver
+
+schedule:
+  # 全量同步时间
+  full-sync-cron: "0 0 2 * * ?"
+  # 增量同步间隔（分钟）
+  incremental-sync-interval: 15
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+logging:
+  level:
+    com.oa.viz: debug
+    com.oa.viz.service.MockDataService: info
+
+# Demo 模式配置（使用 Mock 数据，无需真实 OA 数据库）
+demo:
+  enabled: true

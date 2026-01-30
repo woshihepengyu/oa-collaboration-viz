@@ -1,0 +1,23 @@
+# 生产环境配置
+server:
+  port: 8080
+
+spring:
+  datasource:
+    primary:
+      url: jdbc:mysql://mysql:3306/oa_collab?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      username: oa_user
+      password: oa_password
+    oa:
+      url: ${OA_DB_URL}
+      username: ${OA_DB_USER}
+      password: ${OA_DB_PASSWORD}
+
+logging:
+  level:
+    com.oa.viz: info
+    com.baomidou.mybatisplus: warn
+
+oa:
+  sync:
+    enabled: true

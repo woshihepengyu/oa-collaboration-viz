@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: oa-collab-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: oa_collab
+      MYSQL_USER: oa_user
+      MYSQL_PASSWORD: oa_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - oa-network
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot 后端
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: oa-collab-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_PRIMARY_URL=jdbc:mysql://mysql:3306/oa_collab?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      - SPRING_DATASOURCE_PRIMARY_USERNAME=oa_user
+      - SPRING_DATASOURCE_PRIMARY_PASSWORD=oa_password
+      - SPRING_DATASOURCE_OA_URL=${OA_DB_URL}
+      - SPRING_DATASOURCE_OA_USERNAME=${OA_DB_USER}
+      - SPRING_DATASOURCE_OA_PASSWORD=${OA_DB_PASSWORD}
+      - OA_SYNC_ENABLED=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - oa-network
+    volumes:
+      - ./backend/logs:/app/logs
+
+  # Next.js 前端
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: oa-collab-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080/api
+    depends_on:
+      - backend
+    networks:
+      - oa-network
+
+networks:
+  oa-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
